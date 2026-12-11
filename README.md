@@ -1,6 +1,6 @@
 # RouteGuard: Deterministic LLM Cost-Routing Proxy, Self-Healing Schema Gateway & CI Eval Harness
 
-Production AI engineering teams routinely burn 50% to 70% of their inference budget routing simple classification and extraction payloads to frontier reasoning models, while silent schema mismatches, unguarded prompt injections, and broken upstream endpoints take services down.
+This portfolio project compares the cost and accuracy of model-routing policies. The API and dashboard use a local replay provider by default. The dashboard lets you inspect one response and its estimated cost, or run the fixed regression suite separately from interactive traffic. Interactive prompts bypass the response cache.
 
 **RouteGuard** is an OpenAI-compatible FastAPI proxy and CI regression harness that classifies request complexity in sub-2ms via a hybrid `scikit-learn` + structural scorer, serves repeat traffic from a tenant-isolated, schema-versioned **SQLite WAL semantic cache**, enforces **per-tenant budgets and exponential circuit breakers**, blocks obfuscated prompt injections / redacts PII, and repairs malformed JSON via bounded **Pydantic v2 field-path escalation loops**.
 

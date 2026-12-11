@@ -1,6 +1,9 @@
 """SQLite WAL exact + TF-IDF cosine semantic cache isolated by schema version."""
 from __future__ import annotations
 
+from contextlib import closing, contextmanager
+from collections.abc import Iterator
+
 import hashlib
 import json
 from pathlib import Path
@@ -22,10 +25,11 @@ class SemanticCache:
         self.ttl_seconds = ttl_seconds
         self._init_db()
 
-    def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(str(self.db_path))
-        conn.execute("PRAGMA journal_mode=WAL;")
-        return conn
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        with closing(sqlite3.connect(str(self.db_path))) as conn, conn:
+            conn.execute("PRAGMA journal_mode=WAL;")
+            yield conn
 
     def _init_db(self) -> None:
         with self._connect() as conn:

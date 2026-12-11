@@ -1,7 +1,7 @@
 """Tests for entropy-margin abstention, OpenAI SSE streaming, and public RouterBench OOD evaluation."""
 from __future__ import annotations
 
-import os
+import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -43,6 +43,17 @@ def test_openai_sse_streaming_endpoint(tmp_path: Path, monkeypatch) -> None:
     body = resp.text
     assert "chat.completion.chunk" in body
     assert "data: [DONE]" in body
+    frames = [line.removeprefix("data: ") for line in body.splitlines() if line.startswith("data: ")]
+    assert frames.pop() == "[DONE]"
+    chunks = [json.loads(frame) for frame in frames]
+    assert chunks[-1]["choices"][0]["finish_reason"] == "stop"
+    assert len({chunk["id"] for chunk in chunks}) == 1
+    reply = "".join(chunk["choices"][0]["delta"].get("content", "") for chunk in chunks)
+    direct = client.post("/v1/chat/completions", json={
+        "prompt": "Classify support ticket urgency for invoice timeout", "use_cache": False,
+    }).json()
+    assert reply == direct["text"]
+    assert float(resp.headers["x-routeguard-cost-usd"]) == direct["actual_cost_usd"] > 0
 
 
 def test_routerbench_ood_evaluation_and_honest_pareto_metrics() -> None:
