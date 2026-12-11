@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import time
 from typing import Any, Iterator, Optional
+from uuid import uuid4
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import StreamingResponse
@@ -93,24 +94,23 @@ def chat_completions(
         raise HTTPException(status_code=400, detail={"error": "Prompt blocked by RouteGuard guardrails", "reasons": out["block_reasons"]})
 
     if req.stream:
-        text_out = str(out.get("response") or out.get("output_text") or json.dumps(out.get("parsed_json") or out))
+        text_out = out["text"]
         created = int(time.time())
-        model_id = str(out.get("model_id") or "routeguard-auto")
+        stream_id = f"chatcmpl-{uuid4().hex}"
+        model_id = out["model_id"]
 
         def _sse_iter() -> Iterator[str]:
-            words = text_out.split(" ")
-            for i in range(0, max(1, len(words)), 6):
-                chunk_str = " ".join(words[i:i + 6]) + (" " if i + 6 < len(words) else "")
+            for offset in range(0, len(text_out), 64):
                 payload = {
-                    "id": f"chatcmpl-rg-{created}",
+                    "id": stream_id,
                     "object": "chat.completion.chunk",
                     "created": created,
                     "model": model_id,
-                    "choices": [{"index": 0, "delta": {"content": chunk_str}, "finish_reason": None}],
+                    "choices": [{"index": 0, "delta": {"content": text_out[offset:offset + 64]}, "finish_reason": None}],
                 }
                 yield f"data: {json.dumps(payload)}\n\n"
             done_payload = {
-                "id": f"chatcmpl-rg-{created}",
+                "id": stream_id,
                 "object": "chat.completion.chunk",
                 "created": created,
                 "model": model_id,
@@ -121,7 +121,7 @@ def chat_completions(
 
         headers = {
             "X-RouteGuard-Tier": str(out.get("tier_selected") or ""),
-            "X-RouteGuard-Cost-USD": str(out.get("cost_usd") or 0.0),
+            "X-RouteGuard-Cost-USD": str(out["actual_cost_usd"]),
             "Cache-Control": "no-cache",
         }
         return StreamingResponse(_sse_iter(), media_type="text/event-stream", headers=headers)
