@@ -1,6 +1,18 @@
 # RouteGuard
 
-**[Compare policies](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
+**[Compare model prices](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
+
+## Price a workload against the current catalog
+
+The [text cost estimator](examples/pricing.mjs) reads OpenRouter’s public catalog and filters models by text support, fixed positive rates, context and known output limits. It sorts the remaining models by estimated cost for the same input and output token counts. No prompt or inference call is sent.
+
+Run with Node.js 20 or later from the repository root.
+
+```sh
+node examples/pricing.mjs 1000 250
+```
+
+The arguments are input and output token counts. The JSON lists the ten lowest estimates in USD. Provider differences, tokenization, context tiers, cache rates, tools and taxes can change a bill. Model quality is evaluated separately below.
 
 ## Run the interactive case study
 
