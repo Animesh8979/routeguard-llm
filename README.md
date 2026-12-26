@@ -1,5 +1,9 @@
 # RouteGuard
 
+**[Compare policies](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
+
+Change the routing threshold and compare modeled cost with mean score. The chart shows all six threshold settings from [the saved sweep](benchmarks/results.json). Select 0.25 and 0.45 to compare the cost of retaining more of the baseline score.
+
 RouteGuard is a FastAPI proxy that chooses a language model for each request. It checks structured responses against a Pydantic schema, retries invalid fields within a budget and caches repeated requests by tenant.
 
 ## When is cheaper routing worth it?
