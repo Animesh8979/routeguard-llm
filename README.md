@@ -2,6 +2,20 @@
 
 **[Compare policies](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
 
+## Run the interactive case study
+
+Set monthly request volume, a budget in USD and a minimum benchmark score. The API compares the six recorded policies and the GPT-4 baseline, returns the lowest projected cost that meets both limits, or reports that no option fits. Cost scales linearly from a fixed 400-prompt sample. No external models are called.
+
+From the repository root with Node.js 20 or later, run
+
+```sh
+node workbench/server.mjs
+```
+
+Open [localhost:8080](http://127.0.0.1:8080). The UI and API share the same origin.
+
+## Project notes
+
 Change the routing threshold and compare modeled cost with mean score. The chart shows all six threshold settings from [the saved sweep](benchmarks/results.json). Select 0.25 and 0.45 to compare the cost of retaining more of the baseline score.
 
 RouteGuard is a FastAPI proxy that chooses a language model for each request. It checks structured responses against a Pydantic schema, retries invalid fields within a budget and caches repeated requests by tenant.

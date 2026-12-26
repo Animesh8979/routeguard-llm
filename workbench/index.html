@@ -1,0 +1,206 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RouteGuard · Animesh Shukla</title>
+<style>
+*{box-sizing:border-box}body{--tint:#a3f2cf;--ink:#003d31;background:#f6f5ee;color:#171714;margin:0;font:16px/1.52 Arial,sans-serif}
+header{background:var(--tint);color:var(--ink)}.wrap{width:min(1150px,90%);margin:auto}
+nav,footer,.flex,.legend,.row{display:flex;justify-content:space-between;align-items:center;gap:14px}
+nav,footer{padding:20px 0;flex-wrap:wrap;font-weight:bold}nav{border-bottom:1px solid}a{color:inherit;text-underline-offset:4px}
+nav b{font-size:23px;letter-spacing:-1px}.top{padding:42px 0;display:grid;grid-template-columns:1.2fr 1fr;align-items:end;gap:5vw}
+small,label,.legend{display:block;font:700 12px/1.45 'Courier New',monospace;text-transform:uppercase;letter-spacing:.09em}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(46px,5.5vw,86px);letter-spacing:-.065em;line-height:.97;margin-top:12px}p{max-width:54ch}header p{font-size:clamp(17px,1.4vw,22px)}
+main{padding:40px 0;display:grid;grid-template-columns:1.6fr 1fr;gap:4vw;align-items:start}
+h2{font-size:clamp(26px,2.4vw,39px);letter-spacing:-.04em;line-height:1.12}figure,aside{display:grid;gap:18px;min-width:0}
+aside{color:white;padding:30px;background:var(--ink);position:relative;overflow:hidden}
+aside small,.big{color:var(--tint)}aside>div+div{border-top:1px solid #ffffff5c;padding-top:18px}
+.big{font-size:clamp(44px,5.1vw,79px);letter-spacing:-.06em;line-height:1.12;display:block;margin:6px 0 12px;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;cursor:pointer;background:none}select{padding:13px;border:1px solid;width:100%;display:block;background:#fffef9;font-weight:600;margin-top:7px}
+button{border:0;text-align:left;padding:10px 9px;width:100%}button:hover{background:#0001}button[aria-pressed=true]{background:var(--tint);color:var(--ink)}
+.row{border-top:1px solid #24242433;padding:11px 8px;font-variant-numeric:tabular-nums}.row>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.row strong{width:62px;text-align:right}.row small{letter-spacing:0;font-size:11px}
+.track{display:block;width:38%;background:#15151517;height:13px}.track i{background:var(--ink);display:block;height:100%}.double{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+svg{display:block;width:100%;height:auto}footer{border-top:1px solid;font-size:14px}figcaption{font-size:14px;color:#514f47}
+@media(max-width:760px){.top,main{grid-template-columns:100%;gap:24px}.top,main{padding:28px 0}.row{font-size:14px;gap:7px}.track{width:26%}nav b{font-size:19px}nav,footer{font-size:14px}aside{padding:22px}.double{gap:9px}}
+.tool{display:grid;gap:14px;border-top:4px solid var(--ink);background:#fffdf7;padding:22px;min-width:0}.tool input,.tool select{padding:12px;background:white;border:1px solid #799287;color:inherit;width:100%;min-width:0;display:block;margin-top:6px;font:16px Arial}.tool label{min-width:0}.tool button{background:var(--ink);color:white;font-weight:bold;padding:13px;text-align:center}.tool button:hover{color:var(--ink);background:var(--tint)}.tool [role=status]{padding:12px;background:var(--tint);font-weight:bold}.tool div:empty{display:none}aside{position:sticky;top:20px}@media(max-width:760px){aside{position:static}.tool{padding:14px}}</style>
+<header><div class="wrap"><nav><b>RouteGuard</b><a href="https://animesh-shukla.dampchicory512.chatgpt.site/">Animesh Shukla</a></nav><div class="top"><div><small>Model routing</small><h1>The price of a better answer</h1></div><p>Compare six routing thresholds on the same 400 held-out RouterBench prompts. A higher margin sends more uncertain requests to a larger model.</p></div></div></header>
+<main class="wrap"><figure id="controls"></figure><aside id="results" aria-live="polite"></aside></main>
+<footer class="wrap"><a href="https://github.com/Animesh8979/routeguard-llm">View code on GitHub</a><a href="https://github.com/Animesh8979/routeguard-llm/blob/main/benchmarks/results.json">Inspect data</a><a href="https://animesh-shukla.dampchicory512.chatgpt.site/#work">More work</a></footer>
+<script>
+const $=id=>document.getElementById(id)
+const view=$('controls'),card=$('results')
+const comma=n=>n.toLocaleString('en-US')
+const bar=n=>'<span class="track"><i style="width:'+n+'%"></i></span>'
+const select=(id,label,options)=>'<div><label for="'+id+'">'+label+'</label><select id="'+id+'">'+options.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')+'</select></div>'
+const stat=(label,value,text)=>'<div><small>'+label+'</small><b class="big">'+value+'</b><p>'+text+'</p></div>'
+const data={
+  "dataset": "withmartian/routerbench (0-shot stratified slice)",
+  "train_cases": 800,
+  "test_cases": 400,
+  "tasks": [
+    "arc-challenge",
+    "grade-school-math",
+    "hellaswag",
+    "mbpp",
+    "mmlu-elementary-mathematics",
+    "mmlu-high-school-macroeconomics",
+    "mmlu-professional-law",
+    "winogrande"
+  ],
+  "baselines": {
+    "mistralai/mistral-7b-chat": {
+      "accuracy_pct": 34.88,
+      "total_cost_usd": 0.015792,
+      "avg_cost_usd": 0.000039
+    },
+    "mistralai/mixtral-8x7b-chat": {
+      "accuracy_pct": 51.94,
+      "total_cost_usd": 0.048034,
+      "avg_cost_usd": 0.00012
+    },
+    "gpt-3.5-turbo-1106": {
+      "accuracy_pct": 60.31,
+      "total_cost_usd": 0.08678,
+      "avg_cost_usd": 0.000217
+    },
+    "gpt-4-1106-preview": {
+      "accuracy_pct": 79.5,
+      "total_cost_usd": 1.32521,
+      "avg_cost_usd": 0.003313
+    }
+  },
+  "pareto_sweep": [
+    {
+      "margin_threshold": 0,
+      "accuracy_pct": 61.25,
+      "accuracy_retention_vs_gpt4_pct": 77.04,
+      "total_cost_usd": 0.534072,
+      "cost_savings_vs_gpt4_pct": 59.7,
+      "escalated_count": 0,
+      "tier_counts": {
+        "mistralai/mixtral-8x7b-chat": 227,
+        "gpt-3.5-turbo-1106": 92,
+        "gpt-4-1106-preview": 81
+      }
+    },
+    {
+      "margin_threshold": 0.15,
+      "accuracy_pct": 64,
+      "accuracy_retention_vs_gpt4_pct": 80.5,
+      "total_cost_usd": 0.630032,
+      "cost_savings_vs_gpt4_pct": 52.46,
+      "escalated_count": 186,
+      "tier_counts": {
+        "mistralai/mixtral-8x7b-chat": 122,
+        "gpt-3.5-turbo-1106": 140,
+        "gpt-4-1106-preview": 138
+      }
+    },
+    {
+      "margin_threshold": 0.25,
+      "accuracy_pct": 66.5,
+      "accuracy_retention_vs_gpt4_pct": 83.65,
+      "total_cost_usd": 0.665575,
+      "cost_savings_vs_gpt4_pct": 49.78,
+      "escalated_count": 270,
+      "tier_counts": {
+        "mistralai/mixtral-8x7b-chat": 63,
+        "gpt-3.5-turbo-1106": 178,
+        "gpt-4-1106-preview": 159
+      }
+    },
+    {
+      "margin_threshold": 0.35,
+      "accuracy_pct": 67.5,
+      "accuracy_retention_vs_gpt4_pct": 84.91,
+      "total_cost_usd": 0.705527,
+      "cost_savings_vs_gpt4_pct": 46.76,
+      "escalated_count": 316,
+      "tier_counts": {
+        "mistralai/mixtral-8x7b-chat": 29,
+        "gpt-3.5-turbo-1106": 200,
+        "gpt-4-1106-preview": 171
+      }
+    },
+    {
+      "margin_threshold": 0.45,
+      "accuracy_pct": 76,
+      "accuracy_retention_vs_gpt4_pct": 95.6,
+      "total_cost_usd": 1.101332,
+      "cost_savings_vs_gpt4_pct": 16.89,
+      "escalated_count": 334,
+      "tier_counts": {
+        "mistralai/mixtral-8x7b-chat": 14,
+        "gpt-3.5-turbo-1106": 58,
+        "gpt-4-1106-preview": 328
+      }
+    },
+    {
+      "margin_threshold": 0.55,
+      "accuracy_pct": 77,
+      "accuracy_retention_vs_gpt4_pct": 96.86,
+      "total_cost_usd": 1.105584,
+      "cost_savings_vs_gpt4_pct": 16.57,
+      "escalated_count": 348,
+      "tier_counts": {
+        "mistralai/mixtral-8x7b-chat": 2,
+        "gpt-3.5-turbo-1106": 68,
+        "gpt-4-1106-preview": 330
+      }
+    }
+  ],
+  "recommended_operating_point": {
+    "margin_threshold": 0.25,
+    "accuracy_pct": 66.5,
+    "accuracy_retention_vs_gpt4_pct": 83.65,
+    "total_cost_usd": 0.665575,
+    "cost_savings_vs_gpt4_pct": 49.78,
+    "escalated_count": 270,
+    "tier_counts": {
+      "mistralai/mixtral-8x7b-chat": 63,
+      "gpt-3.5-turbo-1106": 178,
+      "gpt-4-1106-preview": 159
+    }
+  }
+}
+
+ const pts=data.pareto_sweep,baseline=data.baselines['gpt-4-1106-preview']
+ view.innerHTML=select('margin','Escalation margin',pts.map(p=>p.margin_threshold.toFixed(2)))+'<small>Mean score · %</small><div id="plot"></div><figcaption>Each point is a measured policy. The square represents GPT-4 on every prompt. Costs are modeled for this replay only.</figcaption>'
+ function render(){
+ const n=+$('margin').value,p=pts[n],x=d=>68+(d.total_cost_usd-.5)*585,y=d=>244-(d.accuracy_pct-60)*10
+ $('plot').innerHTML=`<svg viewBox="0 0 610 318" role="img" aria-label="Cost against mean score for six routing policies" font-size="17" fill="#171714">${[60,65,70,75,80].map(t=>`<path d="M55 ${244-(t-60)*10}h520" stroke="#b5b5aa"/><text x="14" y="${250-(t-60)*10}">${t}</text>`).join('')}<polyline points="${pts.map(d=>x(d)+','+y(d)).join(' ')}" fill="none" stroke="#167552" stroke-width="3"/>${pts.map((d,i)=>`<circle cx="${x(d)}" cy="${y(d)}" r="${i===n?12:6}" stroke="#003d31" stroke-width="3" fill="${i===n?'#a3f2cf':'#003d31'}"/>`).join('')}<rect x="${x(baseline)-6}" y="${y(baseline)-6}" width="12" height="12"/>${[.5,.7,.9,1.1,1.3].map(t=>`<text x="${x({total_cost_usd:t})}" y="273" text-anchor="middle">$${t.toFixed(2)}</text>`).join('')}<text x="314" y="309" text-anchor="middle">Modeled cost for 400 prompts</text></svg>`
+ card.innerHTML=stat('Lower modeled cost',p.cost_savings_vs_gpt4_pct+'%',`$${p.total_cost_usd.toFixed(4)} compared with $${baseline.total_cost_usd.toFixed(4)} for GPT-4.`)+stat('Mean score',p.accuracy_pct+'%',`${+(baseline.accuracy_pct-p.accuracy_pct).toFixed(2)} percentage points below GPT-4. ${p.escalated_count} of 400 prompts escalated.`)
+ }
+ $('margin').value=2;$('margin').onchange=render;render()
+
+let last=0
+async function api(q,out){
+ const seq=++last
+ out.textContent='Checking…'
+ try{
+ const res=await fetch('/api/routeguard?'+q)
+ const json=await res.json()
+ if(seq!==last)return
+ if(!res.ok)throw Error(json.error)
+ return json
+ }catch(err){if(seq===last)out.textContent=err.message||'Unable to load results.'}
+}
+
+ const form=document.createElement('form')
+ form.className='tool'
+ form.innerHTML=`<small>Monthly cost planner</small><h2>Which policy fits?</h2><p>Choose a minimum score and a spending limit. Projections scale the same 400-prompt workload at fixed prices.</p>
+ <label>Prompts per month<input name="volume" type="number" min="1" max="10000000" value="100000" required></label>
+ <div class="double"><label>Minimum score (%)<input name="score" type="number" min="1" max="100" step="0.01" value="66" required></label><label>Budget (USD)<input name="limit" type="number" min="0.01" max="10000000" step="0.01" value="200" required></label></div>
+ <button>Find lowest cost</button><p role="status"></p>`
+ view.prepend(form)
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ const out=form.querySelector('[role=status]')
+ const data=await api(new URLSearchParams(new FormData(form)),out)
+ if(!data)return
+ if(!data.best){out.textContent='No tested policy meets both limits. Raise the budget or lower the score requirement.';return}
+ const {margin,score,cost}=data.best
+ out.textContent=(typeof margin==='number'?'Margin '+margin.toFixed(2):'Always GPT-4')+' · $'+cost.toFixed(2)+' per month at '+score+'% mean score.'
+ const index=pts.findIndex(p=>p.margin_threshold===margin)
+ if(index>=0){$('margin').value=index;render()}
+ }
+ form.requestSubmit()
+
+</script></html>
