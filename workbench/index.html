@@ -19,8 +19,29 @@ button{border:0;text-align:left;padding:10px 9px;width:100%}button:hover{backgro
 .track{display:block;width:38%;background:#15151517;height:13px}.track i{background:var(--ink);display:block;height:100%}.double{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 svg{display:block;width:100%;height:auto}footer{border-top:1px solid;font-size:14px}figcaption{font-size:14px;color:#514f47}
 @media(max-width:760px){.top,main{grid-template-columns:100%;gap:24px}.top,main{padding:28px 0}.row{font-size:14px;gap:7px}.track{width:26%}nav b{font-size:19px}nav,footer{font-size:14px}aside{padding:22px}.double{gap:9px}}
-.tool{display:grid;gap:14px;border-top:4px solid var(--ink);background:#fffdf7;padding:22px;min-width:0}.tool input,.tool select{padding:12px;background:white;border:1px solid #799287;color:inherit;width:100%;min-width:0;display:block;margin-top:6px;font:16px Arial}.tool label{min-width:0}.tool button{background:var(--ink);color:white;font-weight:bold;padding:13px;text-align:center}.tool button:hover{color:var(--ink);background:var(--tint)}.tool [role=status]{padding:12px;background:var(--tint);font-weight:bold}.tool div:empty{display:none}aside{position:sticky;top:20px}@media(max-width:760px){aside{position:static}.tool{padding:14px}}</style>
-<header><div class="wrap"><nav><b>RouteGuard</b><a href="https://animesh-shukla.dampchicory512.chatgpt.site/">Animesh Shukla</a></nav><div class="top"><div><small>Model routing</small><h1>The price of a better answer</h1></div><p>Compare six routing thresholds on the same 400 held-out RouterBench prompts. A higher margin sends more uncertain requests to a larger model.</p></div></div></header>
+.tool{display:grid;gap:14px;border-top:4px solid var(--ink);background:#fffdf7;padding:22px;min-width:0}.tool input,.tool select{padding:12px;background:white;border:1px solid #799287;color:inherit;width:100%;min-width:0;display:block;margin-top:6px;font:16px Arial}.tool label{min-width:0}.tool button{background:var(--ink);color:white;font-weight:bold;padding:13px;text-align:center}.tool button:hover{color:var(--ink);background:var(--tint)}.tool [role=status]{padding:12px;background:var(--tint);font-weight:bold}.tool div:empty{display:none}aside{position:sticky;top:20px}@media(max-width:760px){aside{position:static}.tool{padding:14px}}
+.signature{width:106px;height:34px;margin-bottom:10px;color:var(--ink)}
+.signature svg{width:100%;height:100%}
+@media(prefers-reduced-motion:no-preference){
+.signature path{stroke-dasharray:1;animation:pen 1.15s var(--lag) cubic-bezier(.18,.72,.18,1) both}
+@keyframes pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes liftIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes extend{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes plotIn{from{transform:scale(.25);opacity:.15}to{transform:scale(1);opacity:1}}
+h1{animation:liftIn .69s .08s both}
+.top p,main>.spread:first-child p{animation:liftIn .55s .17s both}
+#results .big,#results h2,#trace .entry,.summary>div,.row,.why{animation:liftIn .45s cubic-bezier(.25,.7,.16,1) both}
+.track i{transform-origin:left;animation:extend .65s cubic-bezier(.24,.66,.21,1) both}
+#plot circle{transform-box:fill-box;transform-origin:center;animation:plotIn .44s both}
+#plot polyline{animation:liftIn .33s both}
+tr{transition:background .18s}
+button{transition:background .2s,box-shadow .2s,transform .18s}button:hover:not(:disabled){transform:translateY(-1px)}button:active:not(:disabled){transform:scale(.97)}
+.summary>div:nth-of-type(2),.row:nth-of-type(2),#trace .entry:nth-of-type(2),#plot circle:nth-of-type(2){animation-delay:48ms}
+.summary>div:nth-of-type(3),.row:nth-of-type(3),#trace .entry:nth-of-type(3),#plot circle:nth-of-type(3){animation-delay:96ms}
+.summary>div:nth-of-type(4),.row:nth-of-type(4),#trace .entry:nth-of-type(4),#plot circle:nth-of-type(4){animation-delay:144ms}
+.summary>div:nth-of-type(5),.row:nth-of-type(5),#trace .entry:nth-of-type(5),#plot circle:nth-of-type(5){animation-delay:192ms}
+.summary>div:nth-of-type(6),.row:nth-of-type(6),#trace .entry:nth-of-type(6),#plot circle:nth-of-type(6){animation-delay:240ms}}</style>
+<header><div class="wrap"><nav><b>RouteGuard</b><a href="https://animesh-shukla.dampchicory512.chatgpt.site/">Animesh Shukla</a></nav><div class="top"><div><small>Model routing</small><div aria-hidden="true" class="signature"><svg viewBox="0 0 120 38" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.75"><path d="M2 17H34C55 17 43 5 63 5H118" pathLength="1" style="--lag:0s"/><path d="M25 17C53 17 42 31 67 31H100" pathLength="1" style="--lag:0.21s"/><path d="M68 5H103M107 31H118" pathLength="1" style="--lag:0.42s"/></svg></div><h1>The price of a better answer</h1></div><p>Compare six routing thresholds on the same 400 held-out RouterBench prompts. A higher margin sends more uncertain requests to a larger model.</p></div></div></header>
 <main class="wrap"><figure id="controls"></figure><aside id="results" aria-live="polite"></aside></main>
 <footer class="wrap"><a href="https://github.com/Animesh8979/routeguard-llm">View code on GitHub</a><a href="https://github.com/Animesh8979/routeguard-llm/blob/main/benchmarks/results.json">Inspect data</a><a href="https://animesh-shukla.dampchicory512.chatgpt.site/#work">More work</a></footer>
 <script>
