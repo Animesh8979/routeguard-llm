@@ -2,7 +2,32 @@
 
 **[Compare model prices](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
 
-## Price a workload against the current catalog
+## Will a month of traffic fit the budget?
+
+Start the [workbench](workbench/server.mjs) with `node workbench/server.mjs` on Node.js 20 or later. Open the [batch planner](http://127.0.0.1:8080/batch.html). Try a single request, or import one day of usage and enter 30 batches per month. The planner reads OpenRouter's [public model catalog](https://openrouter.ai/docs/api/api-reference/models/get-models). Usage files stay in the browser. No API key or model calls are needed.
+
+Select a model to see its monthly input and output costs, how many whole batches fit the budget and the effect of doubling traffic. Download a JSON report to keep the rate timestamp, aggregate counts, limits, exclusions and all eligible estimates. Search only filters the displayed list.
+
+The same calculation runs from the terminal. This example represents 100,000 requests of 1,000 input and 250 output tokens, with a $100 monthly limit.
+
+```sh
+echo '{"input_tokens":1000,"output_tokens":250}' | node examples/monthly.mjs 100000 100
+```
+
+For a real export, pipe the file contents into the same command. Use one JSON object, a JSON array, or JSON Lines with one object per request. The limit is 10,000 requests and 2 MB. Both of these formats work in the same file.
+
+```jsonl
+{"usage":{"prompt_tokens":820,"completion_tokens":135}}
+{"input_tokens":345,"output_tokens":610}
+```
+
+Use text-only traffic. Each model must cover **every request** in the batch. The largest combined request and the largest output are checked separately. For the two requests above, a model needs 955 context tokens and 610 output tokens. A model missing an output limit is excluded by default. The browser lets you include those models as estimates with unknown output capacity.
+
+The [cost engine](workbench/batch.mjs) uses integer trillionths of a dollar for rate multiplication and budget checks. Rates that cannot round-trip at that precision are excluded. The server caches the catalog for five minutes. When a refresh fails it returns an error instead of a fallback price. The comparison holds token counts constant and omits cache discounts, tools, tiered rates, taxes and provider-specific charges. Actual tokenization and bills can vary. Evaluate quality separately for your task.
+
+Run the local tests using `node --test tests/batch.test.mjs`. They include per-request limit checks, exact budget boundaries, file validation and an offline workbench API test.
+
+## Price one request against the current catalog
 
 The [text cost estimator](examples/pricing.mjs) reads OpenRouter’s public catalog and filters models by text support, fixed positive rates, context and known output limits. It sorts the remaining models by estimated cost for the same input and output token counts. No prompt or inference call is sent.
 

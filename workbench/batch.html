@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Batch cost planner · RouteGuard</title>
+  <link rel="stylesheet" href="./batch.css">
+  <script type="module" src="./planner.mjs"></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Project"><a href="./">RouteGuard</a>
+      <a href="https://github.com/Animesh8979/routeguard-llm">Source on GitHub</a>
+    </nav>
+    <div class="wrap intro">
+      <div><p class="eyebrow">Batch cost planner</p><h1>Can this model<br>handle the month?</h1></div>
+      <p>Bring a day of token counts. Compare the cost of repeating that workload, then see what happens if traffic doubles.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="source">
+      <p><a href="https://openrouter.ai/api/v1/models">OpenRouter</a> <span id="source" role="status">Reading the public catalog…</span></p>
+      <button id="refresh" type="button">Refresh prices</button>
+    </div>
+    <noscript>Enable JavaScript to calculate estimates locally.</noscript>
+    <div class="grid">
+      <section aria-labelledby="workload">
+        <h2 id="workload">Your workload</h2>
+        <form id="plan" autocomplete="off">
+          <fieldset id="manual"><legend>One request per batch</legend>
+            <div class="pair">
+              <label>Input tokens<input type="number" id="input" min="1" max="10000000" value="1000" required></label>
+              <label>Output tokens<input type="number" id="output" min="0" max="10000000" value="250" required></label>
+            </div>
+          </fieldset>
+          <div>
+            <input id="file" type="file" accept=".json,.jsonl,.ndjson" hidden>
+            <button type="button" id="open" aria-describedby="help">Open usage file</button>
+            <button type="button" id="reset" hidden>Clear file</button>
+            <p id="help">JSON or JSONL · up to 2 MB. Files stay in this tab.</p>
+            <details><summary>What goes in the file?</summary>
+              <p>Each request needs input and output counts. Use a JSON array or a separate object per line. A nested usage object also works.</p>
+              <pre><code>{"input_tokens":120,"output_tokens":45}
+{"prompt_tokens":860,"completion_tokens":173}</code></pre>
+            </details>
+            <p id="error" role="alert"></p>
+          </div>
+          <div class="pair">
+            <label>Batches / month<input id="repeat" type="number" min="1" max="1000000" value="100000" required></label>
+            <label>Budget (USD)<input id="budget" type="number" min=".01" max="10000000" step=".01" value="100" required></label>
+          </div>
+          <label class="check"><input id="strict" type="checkbox" checked>Require a published output limit</label>
+          <p id="counts"></p>
+        </form>
+      </section>
+      <section class="bill" aria-labelledby="estimate">
+        <h2 id="estimate">Monthly estimate</h2>
+        <p id="status" role="status"></p>
+        <div id="quote" hidden>
+          <label>Compare a model<select id="model"></select></label>
+          <p id="total"></p>
+          <div aria-hidden="true" class="meter"><div id="portion"></div></div>
+          <div class="split"><span id="read"></span><span id="write"></span></div>
+          <dl>
+            <div><dt id="direction">Budget left</dt><dd id="balance"></dd></div>
+            <div><dt>At 2× traffic</dt><dd id="double"></dd></div>
+            <div><dt>Affordable batches</dt><dd id="capacity"></dd></div>
+          </dl>
+          <p id="limits"></p>
+        </div>
+      </section>
+    </div>
+    <section class="ranking" aria-labelledby="rank">
+      <div class="line"><h2 id="rank">Model comparison</h2><button type="button" id="save" disabled>Download report</button></div>
+      <p id="coverage"></p>
+      <div id="options" hidden>
+        <label>Filter results<input type="search" id="find" placeholder="Model or provider"></label>
+        <p id="matches" role="status"></p>
+        <div class="overflow" tabindex="0" role="region" aria-label="Model prices">
+          <table>
+            <caption>Monthly totals in USD, lowest first. Select a name to inspect its cost.</caption>
+            <thead><tr><th scope="col">Model</th><th scope="col">Input / 1M</th><th scope="col">Output / 1M</th><th scope="col">Total</th><th scope="col">Budget</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <button id="more" type="button">Show more models</button>
+      </div>
+    </section>
+    <footer>
+      <h2>What the estimate covers</h2>
+      <p>Each model processes every request at its listed input and output rates. We test the largest combined request and the largest output separately. Rates can be up to five minutes old. Different tokenizers, caching, tools, provider tiers and taxes can change the bill.</p>
+      <p>Price alone cannot tell you how well a model answers. Explore the <a href="./">recorded routing benchmark</a> to compare cost and quality.</p>
+    </footer>
+  </main>
+</body>
+</html>
