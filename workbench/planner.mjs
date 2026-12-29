@@ -1,4 +1,56 @@
 import {forecast, MAX_BYTES, parseUsage, workload} from './batch.mjs'
+import {verifyFX, rupees} from './forex.mjs'
+import {inrStress} from './inr.mjs'
+
+let exchange = null, scenario = null
+function stress(model) {
+  scenario = null
+  el('scenarios').hidden = true
+  el('fx-result').textContent = ''
+  if (!exchange || !model) return
+  try {
+    const test = inrStress(model, exchange.rows, el('inr-limit').value)
+    const low = BigInt(test.lowest.costPaise), high = BigInt(test.highest.costPaise)
+    el('fx-result').textContent = model.id + ' fits on ' + test.withinDays + ' of ' + test.days +
+      ' published dates. The rate alone changes the monthly cost by ' + rupees(high-low) + '.'
+    for (const key of ['latest','lowest','highest','doubleAtHigh']) {
+      const item = test[key], node = el(key)
+      const note = document.createElement('small')
+      const left = BigInt(item.balancePaise)
+      note.textContent = item.date + ' · ₹' + item.rate + '/USD · ' +
+        rupees(left < 0n ? -left : left) + (item.fits ? ' left' : ' over')
+      node.dataset.ok = String(item.fits)
+      node.replaceChildren(rupees(BigInt(item.costPaise)), note)
+    }
+    scenario = {...test, source:exchange.source}
+    el('scenarios').hidden = false
+  } catch (err) { el('fx-result').textContent = err.message }
+}
+function showExchange() {
+  stress(report?.models.find(row => row.id === selectedId))
+}
+let fxBusy = false
+async function checkExchange() {
+  if (document.hidden || fxBusy) return
+  fxBusy = true
+  exchange = null
+  stress()
+  el('fx-state').textContent = 'Checking USD/INR reference rates…'
+  try {
+    const response = await fetch('/api/fx',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+    if (!response.ok) throw Error()
+    const data = await response.json()
+    const rows = verifyFX(data.rows)
+    if (typeof data.source !== 'string' || !data.source.startsWith('https://api.frankfurter.dev/v2/rates?')) throw Error()
+    exchange = {rows, source:data.source}
+    el('fx-link').href = data.source
+    el('fx-state').textContent = rows[0].date + ' to ' + rows.at(-1).date + ' · latest ₹' + rows.at(-1).rate + ' per dollar'
+    showExchange()
+  } catch {
+    el('fx-state').textContent = 'Reference unavailable. USD estimates still work. Refresh prices to retry.'
+  } finally { fxBusy = false }
+}
+
 
 const el = id => document.getElementById(id)
 const number = n => n.toLocaleString('en-US')
@@ -17,6 +69,7 @@ function select(id) {
   if (!model) return
   selectedId = id
   el('model').value = id
+  stress(model)
   el('total').textContent = dollars(model.totalUSD)
   el('read').textContent = 'Input ' + dollars(model.inputUSD)
   el('write').textContent = 'Output ' + dollars(model.outputUSD)
@@ -59,6 +112,7 @@ function table() {
 
 function render() {
   report = null
+  stress()
   el('quote').hidden = el('options').hidden = el('save').disabled = true
   el('counts').textContent = el('status').textContent = el('coverage').textContent = ''
   try {
@@ -93,6 +147,7 @@ function render() {
 
 async function refresh() {
   if (loading || document.hidden) return
+  checkExchange()
   loading = el('refresh').disabled = true
   el('source').textContent = 'Checking prices…'
   try {
@@ -144,11 +199,13 @@ el('reset').onclick = () => {
 el('plan').onsubmit = event => event.preventDefault()
 el('plan').oninput = event => { if (event.target.type !== 'file') render() }
 el('model').onchange = event => select(event.target.value)
+el('inr-limit').oninput = showExchange
 el('find').oninput = () => { pageSize = PAGE; table() }
 el('more').onclick = () => { pageSize += PAGE; table() }
 el('save').onclick = () => {
   if (!report || !catalog) return
   const data = {source:'https://openrouter.ai/api/v1/models', checked:catalog.checked,
+    inrScenario:scenario,
     assumption:'Fixed text rates applied to identical token counts. Cache, tools, tiers and taxes excluded.', ...report}
   const anchor = document.createElement('a')
   anchor.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}))

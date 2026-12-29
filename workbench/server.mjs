@@ -5,9 +5,11 @@ import {prices,read} from '../examples/pricing.mjs'
 import {pathToFileURL} from 'node:url'
 
 const dir = new URL('./', import.meta.url)
-const pages = new Set(['index.html','engine.mjs','batch.html','batch.css','batch.mjs','pricing.mjs','planner.mjs'])
+import {fxService} from './fx-service.mjs'
+const pages = new Set(['index.html','engine.mjs','batch.html','batch.css','batch.mjs','pricing.mjs','planner.mjs','forex.mjs','inr.mjs'])
 
 export function createServer(get = read) {
+ const fx = fxService()
  let cache, pending
  async function catalog(){
    if (cache && Date.now() - cache.time < 300000) return cache
@@ -18,6 +20,7 @@ export function createServer(get = read) {
   const url = new URL(req.url, 'http://localhost')
   res.setHeader('X-Content-Type-Options','nosniff')
   if(req.method !== 'GET')return res.writeHead(405).end()
+  if(url.pathname==='/api/fx') return fx(res)
   if(url.pathname==='/api/prices'){
     res.setHeader('Content-Type','application/json')
     res.setHeader('Cache-Control','no-store')

@@ -11,6 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify workbench calculations and feed handling
+        run: node --test tests/*.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

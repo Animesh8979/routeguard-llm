@@ -70,6 +70,22 @@
         </div>
       </section>
     </div>
+
+    <section class="fxbox" aria-labelledby="fx-title">
+      <div class="line">
+        <div><h2 id="fx-title">Would it fit in rupees?</h2>
+        <p id="fx-state" role="status">Checking USD/INR reference rates…</p></div>
+        <label>Monthly limit (INR)<input id="inr-limit" type="number" step="0.01" min="0.01" value="5000"></label>
+      </div>
+      <p id="fx-result" role="status"></p>
+      <dl id="scenarios" hidden>
+        <div><dt>Latest rate</dt><dd id="latest"></dd></div>
+        <div><dt>Lowest rate</dt><dd id="lowest"></dd></div>
+        <div><dt>Highest rate</dt><dd id="highest"></dd></div>
+        <div><dt>2× volume at highest rate</dt><dd id="doubleAtHigh"></dd></div>
+      </dl>
+      <p>Each scenario reprices the selected model’s monthly usage at a published <a href="https://frankfurter.dev/" id="fx-link">ECB reference rate via Frankfurter</a>. This separate limit does not change the USD ranking. Bank spreads and taxes are excluded.</p>
+    </section>
     <section class="ranking" aria-labelledby="rank">
       <div class="line"><h2 id="rank">Model comparison</h2><button type="button" id="save" disabled>Download report</button></div>
       <p id="coverage"></p>

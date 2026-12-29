@@ -2,6 +2,14 @@
 
 **[Compare model prices](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
 
+## How much could the same workload cost in INR?
+
+The [batch planner](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/batch.html) reprices the same monthly token usage at each available ECB reference rate over the past five weeks. Choose a model and enter an INR limit. See how often it fits, the cost at both exchange-rate extremes, and what happens if traffic doubles at the highest rate.
+
+The [calculation](workbench/inr.mjs) preserves up to 12 decimal places of USD usage cost before rounding to paise. The report includes the source, dates, model, limit and scenario balances. [Frankfurter](https://github.com/lineofflight/frankfurter) receives only the currency pair, provider and dates. If rates are missing or too old, USD estimates continue independently. Provider tiers, taxes and card spreads are excluded.
+
+Run `node --test tests/*.test.mjs` with Node 22 or newer to exercise both pricing and currency tests offline.
+
 ## Will a month of traffic fit the budget?
 
 Start the [workbench](workbench/server.mjs) with `node workbench/server.mjs` on Node.js 20 or later. Open the [batch planner](http://127.0.0.1:8080/batch.html). Try a single request, or import one day of usage and enter 30 batches per month. The planner reads OpenRouter's [public model catalog](https://openrouter.ai/docs/api/api-reference/models/get-models). Usage files stay in the browser. No API key or model calls are needed.
