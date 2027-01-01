@@ -1,4 +1,4 @@
-"""Out-of-distribution RouterBench evaluation and confidence-margin Pareto sweep."""
+"""RouterBench stratified evaluation with optional whole-task exclusion."""
 from __future__ import annotations
 
 import json
@@ -38,6 +38,8 @@ def run_routerbench_ood_eval(
     dataset_path: str | Path | None = None,
     *,
     train_ratio: float = 0.67,
+    exclude_task: str | None = None,
+    audit: list[dict[str, Any]] | None = None,
     margins: tuple[float, ...] = (0.0, 0.15, 0.25, 0.35, 0.45, 0.55),
 ) -> dict[str, Any]:
     """Train TF-IDF + LogisticRegression on stratified RouterBench train split and evaluate held-out test."""
@@ -48,11 +50,17 @@ def run_routerbench_ood_eval(
 
     train_rows: list[dict[str, Any]] = []
     test_rows: list[dict[str, Any]] = []
+    if exclude_task is not None and exclude_task not in by_task:
+        raise ValueError("Unknown excluded task")
     for task in sorted(by_task):
         grp = by_task[task]
         cut = max(1, int(round(len(grp) * train_ratio)))
-        train_rows.extend(grp[:cut])
-        test_rows.extend(grp[cut:])
+        if task != exclude_task:
+            train_rows.extend(grp[:cut])
+        if exclude_task is None or task == exclude_task:
+            test_rows.extend(grp[cut:])
+    if not train_rows or not test_rows:
+        raise ValueError("Empty training or evaluation set")
 
     vec = TfidfVectorizer(ngram_range=(1, 2), max_features=6000, sublinear_tf=True, lowercase=True)
     X_train = vec.fit_transform([r["prompt"] for r in train_rows])
@@ -103,6 +111,12 @@ def run_routerbench_ood_eval(
             if margin_tau >= 0.45 and entropy > 1.02:
                 chosen = _FRONTIER_MODEL
 
+            if audit is not None:
+                audit.append({
+                    "task": r["eval_name"], "id": r["sample_id"], "margin": margin_tau,
+                    "score": float(r["scores"][chosen]), "reference": float(r["scores"][_FRONTIER_MODEL]),
+                    "cost": float(r["costs"][chosen]),
+                })
             tier_counts[chosen] = tier_counts.get(chosen, 0) + 1
             correct_sum += float(r["scores"].get(chosen, 0.0))
             total_cost += float(r["costs"].get(chosen, 0.0))

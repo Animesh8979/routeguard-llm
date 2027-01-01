@@ -39,8 +39,8 @@
             <button type="button" id="reset" hidden>Clear file</button>
             <p id="help">JSON or JSONL · up to 2 MB. Files stay in this tab.</p>
             <details><summary>What goes in the file?</summary>
-              <p>Each request needs input and output counts. Use a JSON array or a separate object per line. A nested usage object also works.</p>
-              <pre><code>{"input_tokens":120,"output_tokens":45}
+              <p>Each request needs input and output counts. Use a JSON array or a separate object per line. A nested usage object also works. Add optional top-level latency_ms and success fields for a timing and failure report. Each line represents one request, including retries. Latency uses nearest ranks and includes timed failures.</p>
+              <pre><code>{"input_tokens":120,"output_tokens":45,"latency_ms":290,"success":true}
 {"prompt_tokens":860,"completion_tokens":173}</code></pre>
             </details>
             <p id="error" role="alert"></p>
@@ -51,6 +51,7 @@
           </div>
           <label class="check"><input id="strict" type="checkbox" checked>Require a published output limit</label>
           <p id="counts"></p>
+          <p id="tail" role="status" style="border-left:4px solid #0f6e52;padding-left:12px;line-height:1.6" hidden></p>
         </form>
       </section>
       <section class="bill" aria-labelledby="estimate">

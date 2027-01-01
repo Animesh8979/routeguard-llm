@@ -59,7 +59,27 @@ export function parseUsage(text) {
       catch { throw Error('Invalid JSON on line ' + (i + 1) + '. Check the file and try again.') }
     }
   }
-  return workload(Array.isArray(records) ? records : [records])
+  const rows=Array.isArray(records) ? records : [records]
+  const batch=workload(rows)
+  const timed=[],success=[]
+  for (const row of rows) {
+    if ('latency_ms' in row) {
+      if (!Number.isFinite(row.latency_ms)||row.latency_ms<0||row.latency_ms>86400000)
+        throw Error('latency_ms must be a number between 0 and 86400000.')
+      timed.push(row.latency_ms)
+    }
+    if ('success' in row) {
+      if (typeof row.success!=='boolean') throw Error('Use true or false for success.')
+      success.push(row.success)
+    }
+  }
+  if(timed.length || success.length){
+    timed.sort((a,b)=>a-b)
+    const percentile=p=>timed.length?timed[Math.ceil(timed.length*p)-1]:null
+    batch.observed={timed:timed.length,p50:percentile(.50),p95:percentile(.95),p99:percentile(.99),
+      labelled:success.length,failures:success.filter(x=>!x).length}
+  }
+  return batch
 }
 
 // Catalog numbers must round-trip at 12 decimal places. Never round a price down to meet a budget.

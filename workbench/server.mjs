@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url'
 
 const dir = new URL('./', import.meta.url)
 import {fxService} from './fx-service.mjs'
-const pages = new Set(['index.html','engine.mjs','batch.html','batch.css','batch.mjs','pricing.mjs','planner.mjs','forex.mjs','inr.mjs'])
+const pages = new Set(['index.html','task-audit.mjs','engine.mjs','batch.html','batch.css','batch.mjs','pricing.mjs','planner.mjs','forex.mjs','inr.mjs'])
 
 export function createServer(get = read) {
  const fx = fxService()

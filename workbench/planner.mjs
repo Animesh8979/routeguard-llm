@@ -132,6 +132,7 @@ function table() {
 }
 
 function render() {
+  el('tail').hidden=true
   report = null
   split = null
   el('splitPanel').hidden = true
@@ -143,6 +144,13 @@ function render() {
     el('counts').textContent = (imported ? 'Imported' : 'Manual') + ' batch · ' + number(batch.requests) +
       (batch.requests === 1 ? ' request' : ' requests') + ' · ' + number(batch.input) + ' in · ' + number(batch.output) +
       ' out. Largest request uses ' + number(batch.peakContext) + ' tokens.'
+    if(batch.observed){
+      const t=batch.observed
+      const timing=t.timed?'Latency in ms · median '+t.p50+' · p95 '+t.p95+' · p99 '+t.p99+' ('+t.timed+'/'+batch.requests+' timed).':'No latency recorded.'
+      const errors=t.labelled?t.failures+' failures in '+t.labelled+' labelled requests ('+(100*t.failures/t.labelled).toFixed(1)+'%).':'No outcomes recorded.'
+      el('tail').textContent='Imported traffic. '+timing+' '+errors+' '+(t.labelled<batch.requests? (batch.requests-t.labelled)+' outcomes unknown. ':'')+'These observations describe the input log only.'
+      el('tail').hidden=false
+    }
     if (!catalog) {
       el('status').textContent = loading ? 'Retrieving current rates…' : 'Refresh prices to run the comparison.'
       return
