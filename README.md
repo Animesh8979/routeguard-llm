@@ -2,6 +2,12 @@
 
 **[Compare model prices](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
 
+### Can an average score conceal a failed task?
+
+[Compare policies](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/#policy) for 100,000 requests with a 66% minimum mean and a $300 budget. Margin 0.25 costs a modeled $166.40 but loses 30 percentage points on WinoGrande. Cap the largest loss on any task at 10 points and the lowest-cost qualifying margin moves to 0.45 at $275.34.
+
+The planner derives task differences from the original eight groups of 50 prompts. It scales benchmark costs in microdollars and rounds up once to a cent. Live price comparisons and held-out-task experiments are separate. Run `node --test tests/policy-floor.test.mjs`.
+
 ## Which prompts pay for the saving?
 
 [Inspect the task breakdown](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/#quality). On the matched 400-prompt replay, a routing margin of 0.25 gave a mean score of 66.5%, compared with 79.5% for the GPT-4 reference. Of the same 400 prompts, 66 scored lower, 14 higher and 320 tied. Ties include answers on which both policies failed. WinoGrande dropped from 86% to 56%. Grade-school maths stayed at 68%.

@@ -260,7 +260,7 @@ async function api(q,out){
  const seq=++last
  out.textContent='Checking…'
  try{
- const res=await fetch('/api/routeguard?'+q)
+ const res=await fetch('/api/routeguard?'+q,{signal:AbortSignal.timeout(9000)})
  const json=await res.json()
  if(seq!==last)return
  if(!res.ok)throw Error(json.error)
@@ -273,16 +273,21 @@ async function api(q,out){
  form.innerHTML=`<small>Monthly cost planner</small><h2>Which policy fits?</h2><p>Choose a minimum score and a spending limit. Projections scale the same 400-prompt workload at fixed prices.</p>
  <label>Prompts per month<input name="volume" type="number" min="1" max="10000000" value="100000" required></label>
  <div class="double"><label>Minimum score (%)<input name="score" type="number" min="1" max="100" step="0.01" value="66" required></label><label>Budget (USD)<input name="limit" type="number" min="0.01" max="10000000" step="0.01" value="200" required></label></div>
+ <label>Largest drop on any task (points)<input type="number" name="maxDrop" min="0" max="100" placeholder="No limit"></label>
+ <p>Set this to 10 to reject any policy that falls more than 10 points below GPT-4 on one of the eight tasks.</p>
  <button>Find lowest cost</button><p role="status"></p>`
  view.prepend(form)
+ const names={'mmlu-high-school-macroeconomics':'Macroeconomics','winogrande':'WinoGrande','mbpp':'Python programming'}
+ if(location.hash==='#policy')requestAnimationFrame(()=>form.scrollIntoView({block:'start'}))
+ form.oninput=()=>{last++;form.querySelector('[role=status]').textContent='Inputs changed. Recalculate to compare policies.'}
  form.onsubmit=async e=>{
  e.preventDefault()
  const out=form.querySelector('[role=status]')
  const data=await api(new URLSearchParams(new FormData(form)),out)
  if(!data)return
- if(!data.best){out.textContent='No tested policy meets both limits. Raise the budget or lower the score requirement.';return}
+ if(!data.best){out.textContent=data.lowest?'Budget too low. The cheapest policy meeting the score limits costs $'+data.lowest.cost.toFixed(2)+' per month.':'No tested policy meets your score limits. The highest mean is 79.5%.';return}
  const {margin,score,cost}=data.best
- out.textContent=(typeof margin==='number'?'Margin '+margin.toFixed(2):'Always GPT-4')+' · $'+cost.toFixed(2)+' per month at '+score+'% mean score.'
+ out.textContent=(typeof margin==='number'?'Margin '+margin.toFixed(2):'Always GPT-4')+' · $'+cost.toFixed(2)+' per month at '+score+'% mean score. '+(data.best.drop?'Largest drop vs GPT-4 was '+data.best.drop+' points on '+(names[data.best.task]||data.best.task)+'.':'Reference policy on every task.')
  const index=pts.findIndex(p=>p.margin_threshold===margin)
  if(index>=0||margin==='GPT-4'){$('margin').value=index>=0?index:pts.length;render()}
  }
