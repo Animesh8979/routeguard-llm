@@ -1,5 +1,27 @@
 import {usage} from './pricing.mjs'
 
+// Each batch is indivisible. Use the exact prices from one forecast.
+export function splitPlan(report, primary, secondary, percent) {
+  const [a,b] = [primary,secondary].map(id=>report.models.find(row=>row.id===id))
+  if (!a || !b || primary === secondary || !Number.isInteger(percent) || percent<0 || percent>100)
+    throw Error('Choose two eligible models and a share from 0 to 100.')
+  const parse = v => {
+    const [whole,frac=''] = v.split('.')
+    return BigInt(whole)*SCALE + BigInt(frac.padEnd(12,'0'))
+  }
+  const count = BigInt(report.repeats), cap = parse(report.budgetUSD)
+  const first = parse(a.totalUSD)/count, second = parse(b.totalUSD)/count
+  const routed = count * BigInt(percent) / 100n
+  const cost = n => first*(count-n)+second*n
+  const total = cost(routed)
+  const min = second<first && cost(0n)>cap ? (cost(0n)-cap+first-second-1n)/(first-second) : 0n
+  const max = second>first && cost(count)>cap ? (cap-cost(0n))/(second-first) : count
+  const possible = cost(0n)<=cap || cost(count)<=cap
+  return {primary,secondary,percent,primaryBatches:Number(count-routed),secondaryBatches:Number(routed),
+    totalUSD:usd(total),balanceUSD:usd(cap-total),fits:total<=cap,
+    affordable:possible ? [Number(min),Number(max)] : null}
+}
+
 const MAX_RECORDS = 10_000
 export const MAX_BYTES = 2_000_000
 

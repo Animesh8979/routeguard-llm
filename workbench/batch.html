@@ -71,6 +71,17 @@
       </section>
     </div>
 
+    <section class="fxbox" id="splitPanel" hidden aria-labelledby="splitTitle">
+      <div><h2 id="splitTitle">How much traffic can you move?</h2>
+      <p id="baseline"></p>
+      <label>Second model<select id="alternate"></select></label>
+      <label>Share for second model <output id="requested" for="share"></output>
+      <input id="share" type="range" min="0" max="100" value="25" style="width:100%;accent-color:#007259"></label>
+      <p>Whole batches only, rounded down. Both models must fit each request. Compare answer quality separately before moving traffic.</p></div>
+      <div aria-live="polite" style="overflow-wrap:anywhere"><h3 id="combined" style="font-size:clamp(1.65rem,3vw,2.6rem);margin:0;letter-spacing:-.04em"></h3>
+      <div aria-hidden="true" style="background:#037c5f;height:12px;border-radius:8px;overflow:hidden"><div id="fraction" style="background:#ffb347;height:100%;transition:width .18s"></div></div>
+      <p id="splitCount"></p><strong id="constraint"></strong><p id="possible"></p></div>
+    </section>
     <section class="fxbox" aria-labelledby="fx-title">
       <div class="line">
         <div><h2 id="fx-title">Would it fit in rupees?</h2>

@@ -184,11 +184,11 @@ const data={
 }
 
  const pts=data.pareto_sweep,baseline=data.baselines['gpt-4-1106-preview']
- view.innerHTML=select('margin','Escalation margin',pts.map(p=>p.margin_threshold.toFixed(2)))+'<small>Mean score · %</small><div id="plot"></div><figcaption>Each point is a measured policy. The square represents GPT-4 on every prompt. Costs are modeled for this replay only.</figcaption>'
+ view.innerHTML=select('margin','Benchmark policy',[...pts.map(p=>'Margin '+p.margin_threshold.toFixed(2)),'Always GPT-4'])+'<small>Mean score · %</small><div id="plot"></div><figcaption>Each point is a measured policy. The square represents GPT-4 on every prompt. Costs are modeled for this replay only.</figcaption>'
  function render(){
- const n=+$('margin').value,p=pts[n],x=d=>68+(d.total_cost_usd-.5)*585,y=d=>244-(d.accuracy_pct-60)*10
- $('plot').innerHTML=`<svg viewBox="0 0 610 318" role="img" aria-label="Cost against mean score for six routing policies" font-size="17" fill="#171714">${[60,65,70,75,80].map(t=>`<path d="M55 ${244-(t-60)*10}h520" stroke="#b5b5aa"/><text x="14" y="${250-(t-60)*10}">${t}</text>`).join('')}<polyline points="${pts.map(d=>x(d)+','+y(d)).join(' ')}" fill="none" stroke="#167552" stroke-width="3"/>${pts.map((d,i)=>`<circle cx="${x(d)}" cy="${y(d)}" r="${i===n?12:6}" stroke="#003d31" stroke-width="3" fill="${i===n?'#a3f2cf':'#003d31'}"/>`).join('')}<rect x="${x(baseline)-6}" y="${y(baseline)-6}" width="12" height="12"/>${[.5,.7,.9,1.1,1.3].map(t=>`<text x="${x({total_cost_usd:t})}" y="273" text-anchor="middle">$${t.toFixed(2)}</text>`).join('')}<text x="314" y="309" text-anchor="middle">Modeled cost for 400 prompts</text></svg>`
- card.innerHTML=stat('Lower modeled cost',p.cost_savings_vs_gpt4_pct+'%',`$${p.total_cost_usd.toFixed(4)} compared with $${baseline.total_cost_usd.toFixed(4)} for GPT-4.`)+stat('Mean score',p.accuracy_pct+'%',`${+(baseline.accuracy_pct-p.accuracy_pct).toFixed(2)} percentage points below GPT-4. ${p.escalated_count} of 400 prompts escalated.`)
+ const n=+$('margin').value,p=pts[n]||baseline,x=d=>68+(d.total_cost_usd-.5)*585,y=d=>244-(d.accuracy_pct-60)*10
+ $('plot').innerHTML=`<svg viewBox="0 0 610 318" role="img" aria-label="Cost against mean score for six routing policies" font-size="17" fill="#171714">${[60,65,70,75,80].map(t=>`<path d="M55 ${244-(t-60)*10}h520" stroke="#b5b5aa"/><text x="14" y="${250-(t-60)*10}">${t}</text>`).join('')}<polyline points="${pts.map(d=>x(d)+','+y(d)).join(' ')}" fill="none" stroke="#167552" stroke-width="3"/>${pts.map((d,i)=>`<circle cx="${x(d)}" cy="${y(d)}" r="${i===n?12:6}" stroke="#003d31" stroke-width="3" fill="${i===n?'#a3f2cf':'#003d31'}"/>`).join('')}<rect x="${x(baseline)-10}" y="${y(baseline)-10}" width="20" height="20" stroke="#003d31" stroke-width="3" fill="${p===baseline?'#a3f2cf':'#003d31'}"/>${[.5,.7,.9,1.1,1.3].map(t=>`<text x="${x({total_cost_usd:t})}" y="273" text-anchor="middle">$${t.toFixed(2)}</text>`).join('')}<text x="314" y="309" text-anchor="middle">Modeled cost for 400 prompts</text></svg>`
+ card.innerHTML=p===baseline?stat('Modeled cost','$'+p.total_cost_usd.toFixed(4),'GPT-4 on all 400 prompts.')+stat('Mean score',p.accuracy_pct+'%','Reference policy for the six routing comparisons.'):stat('Lower modeled cost',p.cost_savings_vs_gpt4_pct+'%',`$${p.total_cost_usd.toFixed(4)} compared with $${baseline.total_cost_usd.toFixed(4)} for GPT-4.`)+stat('Mean score',p.accuracy_pct+'%',`${+(baseline.accuracy_pct-p.accuracy_pct).toFixed(2)} percentage points below GPT-4. ${p.escalated_count} of 400 prompts escalated.`)
  }
  $('margin').value=2;$('margin').onchange=render;render()
 
@@ -206,7 +206,7 @@ async function api(q,out){
 }
 
  const form=document.createElement('form')
- form.className='tool'
+ form.className='tool';form.id='policy'
  form.innerHTML=`<small>Monthly cost planner</small><h2>Which policy fits?</h2><p>Choose a minimum score and a spending limit. Projections scale the same 400-prompt workload at fixed prices.</p>
  <label>Prompts per month<input name="volume" type="number" min="1" max="10000000" value="100000" required></label>
  <div class="double"><label>Minimum score (%)<input name="score" type="number" min="1" max="100" step="0.01" value="66" required></label><label>Budget (USD)<input name="limit" type="number" min="0.01" max="10000000" step="0.01" value="200" required></label></div>
@@ -221,7 +221,13 @@ async function api(q,out){
  const {margin,score,cost}=data.best
  out.textContent=(typeof margin==='number'?'Margin '+margin.toFixed(2):'Always GPT-4')+' · $'+cost.toFixed(2)+' per month at '+score+'% mean score.'
  const index=pts.findIndex(p=>p.margin_threshold===margin)
- if(index>=0){$('margin').value=index;render()}
+ if(index>=0||margin==='GPT-4'){$('margin').value=index>=0?index:pts.length;render()}
+ }
+ const threshold=new URLSearchParams(location.search).get('threshold')
+ if(['64','70','78'].includes(threshold)){
+  form.elements.volume.value=400
+  form.elements.score.value=threshold
+  form.elements.limit.value=2
  }
  form.requestSubmit()
 

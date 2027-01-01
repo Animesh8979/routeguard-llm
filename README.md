@@ -2,6 +2,14 @@
 
 **[Compare model prices](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
 
+## How many batches can move to a second model?
+
+[Try a traffic split](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/batch.html). Choose two eligible models, set a dollar budget and vary the share assigned to the second model. Each request must fit both models. Only whole batches move. The report includes the selected allocation, exact token cost and affordable range.
+
+For example, seven batches at $0.04 each exceed a $0.20 budget. If a second model costs $0.01 per batch, at least three must move. The resulting bill is $0.19. These are test prices. The browser uses the current public catalogue.
+
+The [allocation calculation](workbench/batch.mjs) works in trillionths of a dollar. [Tests](workbench/split.test.mjs) compare it to every possible split across 30 budgets, in both price directions and with tied prices. Run `node --test workbench/split.test.mjs`. Check answer quality separately with the [400-prompt benchmark](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/?threshold=70#policy).
+
 ## How much could the same workload cost in INR?
 
 The [batch planner](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/batch.html) reprices the same monthly token usage at each available ECB reference rate over the past five weeks. Choose a model and enter an INR limit. See how often it fits, the cost at both exchange-rate extremes, and what happens if traffic doubles at the highest rate.

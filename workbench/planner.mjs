@@ -64,11 +64,32 @@ function highlight() {
     button.setAttribute('aria-pressed', String(button.textContent === selectedId))
 }
 
+import {splitPlan} from './batch.mjs'
+let split = null
+function compare(){
+  if(!report || el('splitPanel').hidden) return
+  const p = split = splitPlan(report,selectedId,el('alternate').value,el('share').valueAsNumber)
+  el('requested').textContent = p.percent+'%'
+  el('baseline').textContent = 'Starting model · '+selectedId
+  el('combined').textContent = dollars(p.totalUSD)+' / month'
+  el('fraction').style.width = (100*p.primaryBatches/report.repeats)+'%'
+  el('splitCount').textContent = number(p.primaryBatches)+' original · '+number(p.secondaryBatches)+' second model'
+  el('constraint').textContent = dollars(p.balanceUSD.replace('-',''))+(p.fits?' remaining':' over budget')
+  el('possible').textContent = p.affordable ?
+    'Within budget when the second model handles '+p.affordable.map(v=>number(v)).join(' to ')+' batches.' :
+    'Even the cheaper model exceeds the budget at this volume.'
+}
+el('alternate').onchange = el('share').oninput = compare
 function select(id) {
   const model = report.models.find(row => row.id === id)
   if (!model) return
   selectedId = id
   el('model').value = id
+  const current = el('alternate').value
+  const alternatives = report.models.filter(m=>m.id!==id)
+  el('splitPanel').hidden = !alternatives.length
+  el('alternate').replaceChildren(...alternatives.map(m=>new Option(m.id,m.id,false,m.id===current)))
+  compare()
   stress(model)
   el('total').textContent = dollars(model.totalUSD)
   el('read').textContent = 'Input ' + dollars(model.inputUSD)
@@ -112,6 +133,8 @@ function table() {
 
 function render() {
   report = null
+  split = null
+  el('splitPanel').hidden = true
   stress()
   el('quote').hidden = el('options').hidden = el('save').disabled = true
   el('counts').textContent = el('status').textContent = el('coverage').textContent = ''
@@ -206,7 +229,7 @@ el('save').onclick = () => {
   if (!report || !catalog) return
   const data = {source:'https://openrouter.ai/api/v1/models', checked:catalog.checked,
     inrScenario:scenario,
-    assumption:'Fixed text rates applied to identical token counts. Cache, tools, tiers and taxes excluded.', ...report}
+    assumption:'Fixed text rates applied to identical token counts. Cache, tools, tiers and taxes excluded.', ...report,split}
   const anchor = document.createElement('a')
   anchor.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}))
   anchor.download = 'routeguard-batch.json'
