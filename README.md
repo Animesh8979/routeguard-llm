@@ -2,6 +2,19 @@
 
 **[Compare model prices](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
 
+### Recalculate a saved plan without retaining prompts
+
+Save a monthly cost scenario. On restore, the planner recalculates the eligible policies with the saved prompt count, mean score, spend ceiling and per-task drop limit. The account record excludes prompt logs, API keys and prior recommendations.
+
+Open [Saved work](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/#saved) on the hosted demo. Sign in with ChatGPT before starting. The public demo stays available to guests. Each signed-in visitor has one optional copy for this project. A stale edit from another tab cannot overwrite a newer save. You can download or delete your copy.
+
+The hosted application uses a [project-specific validator](workbench/checkpoint.mjs) and stores account-scoped data in D1. The local workbench runs without access to hosted identities or user records. To check a downloaded file offline, run the following commands from this repository. They check consistency, not authorship.
+
+```sh
+node --test tests/checkpoint.test.mjs
+node workbench/check-save.mjs routeguard-save.json
+```
+
 ### Can an average score conceal a failed task?
 
 [Compare policies](https://animesh-shukla.dampchicory512.chatgpt.site/routeguard/#policy) for 100,000 requests with a 66% minimum mean and a $300 budget. Margin 0.25 costs a modeled $166.40 but loses 30 percentage points on WinoGrande. Cap the largest loss on any task at 10 points and the lowest-cost qualifying margin moves to 0.45 at $275.34.
